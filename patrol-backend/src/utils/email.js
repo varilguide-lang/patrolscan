@@ -24,23 +24,29 @@ function createTransporter() {
   })
 }
 
-// Uses Brevo's HTTPS API when BREVO_API_KEY is set (works where SMTP ports are
+// Uses EmailJS's HTTPS API when its keys are set (works where SMTP ports are
 // blocked), then SMTP. Returns null when neither is configured.
+// The EmailJS template must have To = {{to_email}}, Subject = {{subject}} and
+// a body of {{{html}}}.
 function createMailer() {
-  const apiKey = process.env.BREVO_API_KEY
-  if (!apiKey) return createTransporter()
+  const { EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY, EMAILJS_PRIVATE_KEY } = process.env
+  if (!EMAILJS_SERVICE_ID) return createTransporter()
 
   return {
-    async sendMail({ from, to, subject, html }) {
-      const match = from.match(/^\s*(.*?)\s*<(.+)>\s*$/)
-      const sender = match ? { name: match[1] || 'PatrolScan', email: match[2] } : { name: 'PatrolScan', email: from.trim() }
-      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    async sendMail({ to, subject, html }) {
+      const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
         method: 'POST',
-        headers: { 'api-key': apiKey, 'content-type': 'application/json' },
-        body: JSON.stringify({ sender, to: [{ email: to }], subject, htmlContent: html }),
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          service_id: EMAILJS_SERVICE_ID,
+          template_id: EMAILJS_TEMPLATE_ID,
+          user_id: EMAILJS_PUBLIC_KEY,
+          accessToken: EMAILJS_PRIVATE_KEY,
+          template_params: { to_email: to, subject, html },
+        }),
         signal: AbortSignal.timeout(10000),
       })
-      if (!res.ok) throw new Error(`Brevo rejected the email (${res.status}): ${await res.text()}`)
+      if (!res.ok) throw new Error(`EmailJS rejected the email (${res.status}): ${await res.text()}`)
     },
   }
 }
