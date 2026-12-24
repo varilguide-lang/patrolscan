@@ -59,12 +59,7 @@ export default defineConfig({
           }
         ]
       },
-      devOptions: {
-        enabled: true,
-        type: 'module',
-        navigateFallback: 'index.html'
-      },
-      injectRegister: 'auto',
+      injectRegister: false, // registered in src/utils/pwaUpdate.js
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.js',

@@ -21,6 +21,7 @@ import GuardLogin from './auth/GuardLogin'
 import RequireAuth from './auth/RequireAuth'
 import { getUser } from './auth/authStore'
 import { useState } from 'react'
+import { useApplyUpdateOnNavigation } from './utils/pwaUpdate'
 import PWAInstallPrompt from './components/PWAInstallPrompt'
 import DynamicManifest from './components/DynamicManifest'
 import AppSplash, { shouldShowSplash } from './components/AppSplash'
@@ -50,6 +51,7 @@ export default function App() {
   const user = getUser()
   const defaultRoute = user?.role === 'supervisor' ? '/supervisor-dashboard' : '/dashboard'
   const [showSplash, setShowSplash] = useState(() => shouldShowSplash())
+  useApplyUpdateOnNavigation()
   return (
     <>
       {showSplash && <AppSplash onDone={() => setShowSplash(false)} />}

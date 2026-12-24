@@ -12,6 +12,7 @@ import {
   IconUsers,
   IconMapPin,
   IconAdjustmentsHorizontal,
+  IconX,
 } from '@tabler/icons-react'
 
 const INCIDENTS_SEEN_AT_KEY = 'admin_incidents_seen_at_v1'
@@ -142,7 +143,7 @@ export default function Sidebar({ variant = 'desktop', onClose, onOpenProfile, o
     <nav
       aria-label="Main"
       className={`
-        ${variant === 'desktop' ? 'hidden md:flex' : 'flex'}
+        ${variant === 'desktop' ? 'sidebar-desktop' : 'sidebar-mobile'}
         sidebar-nav
       `}
     >
@@ -159,10 +160,11 @@ export default function Sidebar({ variant = 'desktop', onClose, onOpenProfile, o
           <button
             type="button"
             onClick={onClose}
-            className="ml-auto text-xs font-semibold text-[color:var(--nav-muted)] hover:text-[color:var(--nav-text)] transition-colors"
+            className="sidebar-close"
             aria-label="Close menu"
+            autoFocus
           >
-            Close
+            <IconX size={22} aria-hidden />
           </button>
         )}
       </div>
