@@ -304,6 +304,7 @@ function AdminTeamManager() {
       await loadAdmins()
     } catch (err) {
       toast.error(err.response?.data?.message || 'Unable to send invite')
+      await loadAdmins()
     } finally {
       setCreating(false)
     }

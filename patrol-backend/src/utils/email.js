@@ -18,7 +18,31 @@ function createTransporter() {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS,
     },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
   })
+}
+
+// Uses Brevo's HTTPS API when BREVO_API_KEY is set (works where SMTP ports are
+// blocked), then SMTP. Returns null when neither is configured.
+function createMailer() {
+  const apiKey = process.env.BREVO_API_KEY
+  if (!apiKey) return createTransporter()
+
+  return {
+    async sendMail({ from, to, subject, html }) {
+      const match = from.match(/^\s*(.*?)\s*<(.+)>\s*$/)
+      const sender = match ? { name: match[1] || 'PatrolScan', email: match[2] } : { name: 'PatrolScan', email: from.trim() }
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': apiKey, 'content-type': 'application/json' },
+        body: JSON.stringify({ sender, to: [{ email: to }], subject, htmlContent: html }),
+        signal: AbortSignal.timeout(10000),
+      })
+      if (!res.ok) throw new Error(`Brevo rejected the email (${res.status}): ${await res.text()}`)
+    },
+  }
 }
 
 // Resolved inline so it is never computed before dotenv runs
@@ -32,7 +56,7 @@ function fromAddress() {
  * @param {string} resetUrl  Full URL including the token, e.g. https://app.patrolscan.app/reset-password?token=xxx
  */
 export async function sendAdminPasswordResetEmail(toEmail, resetUrl) {
-  const transporter = createTransporter()
+  const transporter = createMailer()
 
   const html = `
     <div style="font-family:IBM Plex Sans,Arial,sans-serif;max-width:480px;margin:0 auto;background:#111111;color:#f5f5f5;border-radius:4px;overflow:hidden">
@@ -85,7 +109,7 @@ export async function sendAdminPasswordResetEmail(toEmail, resetUrl) {
  * @param {string} invitedBy    Email of the admin who sent the invite
  */
 export async function sendStaffInviteEmail(toEmail, role, inviteUrl, invitedBy) {
-  const transporter = createTransporter()
+  const transporter = createMailer()
 
   const roleLabel = role === 'supervisor' ? 'Supervisor' : 'Admin'
 
@@ -144,7 +168,7 @@ export async function sendStaffInviteEmail(toEmail, role, inviteUrl, invitedBy) 
  * @param {string} token        6-digit token the guard types on the reset screen
  */
 export async function sendGuardPinResetEmail(adminEmail, guardName, token) {
-  const transporter = createTransporter()
+  const transporter = createMailer()
 
   const html = `
     <div style="font-family:IBM Plex Sans,Arial,sans-serif;max-width:480px;margin:0 auto;background:#111111;color:#f5f5f5;border-radius:4px;overflow:hidden">

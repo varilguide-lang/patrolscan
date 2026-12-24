@@ -89,7 +89,12 @@ export async function createAdminController(req, res) {
         const appUrl = process.env.APP_URL || 'http://localhost:5173'
         const inviteUrl = `${appUrl}/accept-invite?token=${token}`
         const inviterEmail = req.user?.email || 'PatrolScan Admin'
-        await sendStaffInviteEmail(normalizedEmail, normalizedRole, inviteUrl, inviterEmail)
+        try {
+          await sendStaffInviteEmail(normalizedEmail, normalizedRole, inviteUrl, inviterEmail)
+        } catch (error) {
+          console.error('Invite email failed:', error.message)
+          return res.status(502).json({ message: 'Invite saved, but the email could not be sent. Use Resend to try again.' })
+        }
 
         console.log(`[PatrolScan] Invite re-sent to: ${normalizedEmail} (${normalizedRole})`)
         console.log(`[PatrolScan] Invite URL: ${inviteUrl}`)
@@ -122,10 +127,15 @@ export async function createAdminController(req, res) {
     const inviteUrl = `${appUrl}/accept-invite?token=${inviteToken}`
     const inviterEmail = req.user?.email || 'PatrolScan Admin'
 
+    try {
+      await sendStaffInviteEmail(normalizedEmail, normalizedRole, inviteUrl, inviterEmail)
+    } catch (error) {
+      console.error('Invite email failed:', error.message)
+      return res.status(502).json({ message: 'Invite saved, but the email could not be sent. Use Resend to try again.' })
+    }
+
     console.log(`[PatrolScan] Invite sent to: ${normalizedEmail} (${normalizedRole})`)
     console.log(`[PatrolScan] Invite URL: ${inviteUrl}`)
-
-    await sendStaffInviteEmail(normalizedEmail, normalizedRole, inviteUrl, inviterEmail)
 
     res.status(201).json(sanitize(admin))
   } catch (error) {
