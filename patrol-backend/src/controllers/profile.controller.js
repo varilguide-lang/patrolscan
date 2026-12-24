@@ -44,7 +44,7 @@ export async function updateMyProfile(req, res) {
     }
     
     if (phone !== undefined) {
-      admin.phone = phone.trim() || null
+      admin.phone = phone?.trim() || null
     }
     
     if (avatar !== undefined) {
