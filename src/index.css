@@ -987,3 +987,70 @@ body.auth-no-scroll {
     animation-delay: 0ms !important;
   }
 }
+
+/* ── GUARD SCANNER ─────────────────────────────────────────────────────────── */
+
+.guard-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+.guard-tabs {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.guard-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0.6rem 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-top: 2px solid transparent;
+}
+
+.guard-tab.is-active {
+  color: var(--accent);
+  border-top-color: var(--accent);
+}
+
+.guard-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 4px;
+}
+
+.guard-icon-btn:hover {
+  background: var(--bg-muted);
+}
+
+.guard-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #d97706;
+}
+
+.guard-dot.is-on {
+  background: #16a34a;
+}
+
+.guard-result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+
+.guard-result.is-passed {
+  background: #16a34a;
+}

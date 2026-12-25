@@ -1,6 +1,6 @@
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'react-hot-toast'
-import QRCode from 'qrcode'
+import { createQrLabel, qrLabelFileName } from '../utils/qrLabel'
 import api from '../api/axios'
 import { getToken } from '../auth/authStore'
 import PageHeader from '../components/ui/PageHeader'
@@ -23,7 +23,6 @@ export default function Checkpoints() {
   const [qrModalOpen, setQrModalOpen] = useState(false)
   const [selectedCheckpoint, setSelectedCheckpoint] = useState(null)
   const [qrDataUrl, setQrDataUrl] = useState('')
-  const qrRef = useRef(null)
 
   // Geolocation state
   const [latitude, setLatitude] = useState(null)
@@ -217,24 +216,11 @@ export default function Checkpoints() {
     setSelectedCheckpoint(checkpoint)
     setQrModalOpen(true)
 
-    // Generate QR code with checkpoint ID only
-    const qrContent = JSON.stringify({
-      type: 'patrol-checkpoint',
-      id: checkpoint.id,
-    })
-
     try {
-      const dataUrl = await QRCode.toDataURL(qrContent, {
-        width: 300,
-        margin: 2,
-        color: {
-          dark: '#000000',
-          light: '#ffffff'
-        }
-      })
-      setQrDataUrl(dataUrl)
+      setQrDataUrl(await createQrLabel(checkpoint))
     } catch (err) {
       console.error('Failed to generate QR code', err)
+      toast.error('Could not create the QR code')
     }
   }
 
@@ -242,7 +228,7 @@ export default function Checkpoints() {
     if (!qrDataUrl || !selectedCheckpoint) return
 
     const link = document.createElement('a')
-    link.download = `checkpoint-${selectedCheckpoint.name.replace(/\s+/g, '-')}.png`
+    link.download = qrLabelFileName(selectedCheckpoint)
     link.href = qrDataUrl
     link.click()
   }
@@ -509,16 +495,11 @@ export default function Checkpoints() {
 
             <div className="flex flex-col items-center">
               {qrDataUrl ? (
-                <>
-                  <img
-                    ref={qrRef}
-                    src={qrDataUrl}
-                    alt="QR Code"
-                    className="w-64 h-64 rounded-lg border border-[color:var(--border)]"
-                  />
-                  <p className="mt-4 font-medium text-center">{selectedCheckpoint?.name}</p>
-                  <p className="text-sm text-[color:var(--text-muted)] text-center">{selectedCheckpoint?.location}</p>
-                </>
+                <img
+                  src={qrDataUrl}
+                  alt={`Printable QR label for ${selectedCheckpoint?.name}`}
+                  className="max-h-[60dvh] w-auto max-w-full border border-[color:var(--border)]"
+                />
               ) : (
                 <p className="text-[color:var(--text-muted)]">Generating QR code...</p>
               )}
@@ -528,7 +509,7 @@ export default function Checkpoints() {
               <button
                 onClick={downloadQr}
                 disabled={!qrDataUrl}
-                className="flex-1 py-2 rounded bg-[color:var(--accent)]
+                className="flex-1 py-2 rounded bg-[color:var(--accent)] text-white
                   hover:bg-[color:var(--accent-strong)] transition font-semibold disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 Download
